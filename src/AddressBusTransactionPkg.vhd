@@ -2235,7 +2235,7 @@ package body AddressBusTransactionPkg is
 
       when SET_DELAYCOV_ID =>
         Index := TransRec.Options ;
-        if Index >= 1 or Index <= DELAY_COV_LENGTH then
+        if Index >= 1 and Index <= DELAY_COV_LENGTH then
           aDelayCovID(Index) <= GetDelayCoverage(TransRec.IntToModel) ;
         else
           Alert(ModelID, ClassifyUnimplementedOperation(TransRec) & " Option: " & to_string(Index), FAILURE) ;
@@ -2244,7 +2244,7 @@ package body AddressBusTransactionPkg is
 
       when GET_DELAYCOV_ID =>
         Index := TransRec.Options ;
-        if Index >= 1 or Index <= DELAY_COV_LENGTH then
+        if Index >= 1 and Index <= DELAY_COV_LENGTH then
           TransRec.IntFromModel  <= aDelayCovID(Index).ID  ;
         else
           Alert(ModelID, ClassifyUnimplementedOperation(TransRec) & " Option: " & to_string(Index), FAILURE) ;
