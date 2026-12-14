@@ -7,6 +7,7 @@
 --  Contributor(s):
 --     Jim Lewis      jim@synthworks.com
 --     Rob Gaddi      Highland Technology.    Wrote a similar package which inspired this one.
+--     Stefan Unrein  stefan.unrein@plc2.de
 --
 --
 --  Description:
@@ -115,6 +116,8 @@ package AddressBusTransactionPkg is
     ASYNC_WRITE,             -- Non-blocking (Tx Addr & Data)      (Rx Addr & Data)
     ASYNC_WRITE_ADDRESS,     -- Non-blocking (Tx Addr)             (Rx Addr)
     ASYNC_WRITE_DATA,        -- Non-blocking (Tx Data)             (Rx Data)
+    WRITE_RESPONSE,          -- Blocking      --------             (Tx Response)
+    ASYNC_WRITE_RESPONSE,    -- Non-blocking  --------             (Tx Response)
     -- VC Customization of Write Operations
     EXTEND_WRITE_OP,
 
