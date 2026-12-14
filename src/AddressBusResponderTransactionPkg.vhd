@@ -6,6 +6,7 @@
 --  Maintainer:        Jim Lewis      email:  jim@synthworks.com
 --  Contributor(s):
 --     Jim Lewis      jim@synthworks.com
+--     Stefan Unrein  stefan.unrein@plc2.de
 --
 --
 --  Description:
@@ -320,6 +321,30 @@ package AddressBusResponderTransactionPkg is
     signal   TransactionRec  : view AddressBusMitApiView of AddressBusRecType ;
     constant iData           : In    std_logic_vector ;
     constant StatusMsgOn     : In    boolean := false
+  ) ;   
+  
+  ------------------------------------------------------------
+  procedure SendWriteResponse (
+  -- Blocking Send Write Response transaction.
+  -- Sends the write response for the oldest write with ID iID.
+  -- The write (address and data) must already be received.
+  -- Response values (e.g. BRESP) are the current model options.
+  ------------------------------------------------------------
+    signal   TransactionRec  : view AddressBusMitApiView of AddressBusRecType ;
+    constant iID             : In    integer ;
+    constant StatusMsgOn     : In    boolean := false
+  ) ;
+
+  ------------------------------------------------------------
+  procedure SendWriteResponseAsync (
+  -- Asynchronous Send Write Response transaction.
+  -- Queues the write response for the oldest write with ID iID.
+  -- It is sent once address and data of that write are received.
+  -- Response values (e.g. BRESP) are the current model options.
+  ------------------------------------------------------------
+    signal   TransactionRec  : view AddressBusMitApiView of AddressBusRecType ;
+    constant iID             : In    integer ;
+    constant StatusMsgOn     : In    boolean := false
   ) ;
 
 end package AddressBusResponderTransactionPkg ;
@@ -592,6 +617,38 @@ package body AddressBusResponderTransactionPkg is
     TransactionRec.DataToModel   <= SafeResize(iData, TransactionRec.DataToModel'length) ;
     TransactionRec.StatusMsgOn   <= StatusMsgOn ;
     RequestTransaction(Rdy => TransactionRec.Rdy, Ack => TransactionRec.Ack) ;
-  end procedure SendReadDataAsync ;
+  end procedure SendReadDataAsync ;  
+  
+  ------------------------------------------------------------
+  procedure SendWriteResponse (
+  -- Block until the write response is done
+  ------------------------------------------------------------
+    signal   TransactionRec  : view AddressBusMitApiView of AddressBusRecType ;
+    constant iID             : In    integer ;
+    constant StatusMsgOn     : In    boolean := false
+  ) is
+  begin
+    -- Put values in record
+    TransactionRec.Operation     <= WRITE_RESPONSE ;
+    TransactionRec.IntToModel    <= iID ;
+    TransactionRec.StatusMsgOn   <= StatusMsgOn ;
+    RequestTransaction(Rdy => TransactionRec.Rdy, Ack => TransactionRec.Ack) ;
+  end procedure SendWriteResponse ;
+
+  ------------------------------------------------------------
+  procedure SendWriteResponseAsync (
+  -- Queue the write response
+  ------------------------------------------------------------
+    signal   TransactionRec  : view AddressBusMitApiView of AddressBusRecType ;
+    constant iID             : In    integer ;
+    constant StatusMsgOn     : In    boolean := false
+  ) is
+  begin
+    -- Put values in record
+    TransactionRec.Operation     <= ASYNC_WRITE_RESPONSE ;
+    TransactionRec.IntToModel    <= iID ;
+    TransactionRec.StatusMsgOn   <= StatusMsgOn ;
+    RequestTransaction(Rdy => TransactionRec.Rdy, Ack => TransactionRec.Ack) ;
+  end procedure SendWriteResponseAsync ;
 
 end package body AddressBusResponderTransactionPkg ;

@@ -6,6 +6,7 @@
 --  Maintainer:        Jim Lewis      email:  jim@synthworks.com
 --  Contributor(s):
 --     Jim Lewis      jim@synthworks.com
+--     Stefan Unrein  stefan.unrein@plc2.de
 --
 --
 --  Description:
@@ -281,6 +282,32 @@ package AddressBusResponderTransactionArrayPkg is
     signal   TransactionRec  : InOut AddressBusRecArrayType ;
     constant Index           : In    integer   ;
     constant iData           : In    std_logic_vector ;
+    constant StatusMsgOn     : In    boolean := false
+  ) ;   
+  
+  ------------------------------------------------------------
+  procedure SendWriteResponse (
+  -- Blocking Send Write Response transaction.
+  -- Sends the write response for the oldest write with ID iID.
+  -- The write (address and data) must already be received.
+  -- Response values (e.g. BRESP) are the current model options.
+  ------------------------------------------------------------
+    signal   TransactionRec  : InOut AddressBusRecArrayType ;
+    constant Index           : In    integer   ;
+    constant iID             : In    integer ;
+    constant StatusMsgOn     : In    boolean := false
+  ) ;
+
+  ------------------------------------------------------------
+  procedure SendWriteResponseAsync (
+  -- Asynchronous Send Write Response transaction.
+  -- Queues the write response for the oldest write with ID iID.
+  -- It is sent once address and data of that write are received.
+  -- Response values (e.g. BRESP) are the current model options.
+  ------------------------------------------------------------
+    signal   TransactionRec  : InOut AddressBusRecArrayType ;
+    constant Index           : In    integer   ;
+    constant iID             : In    integer ;
     constant StatusMsgOn     : In    boolean := false
   ) ;
 
@@ -568,6 +595,40 @@ package body AddressBusResponderTransactionArrayPkg is
     TransactionRec(Index).DataToModel   <= SafeResize(iData, TransactionRec(Index).DataToModel'length) ;
     TransactionRec(Index).StatusMsgOn   <= StatusMsgOn ;
     AddressBusArrayRequestTransaction(TransactionRec => TransactionRec, Index => Index) ;
-  end procedure SendReadDataAsync ;
+  end procedure SendReadDataAsync ;  
+  
+  ------------------------------------------------------------
+  procedure SendWriteResponse (
+  -- Block until the write response is done
+  ------------------------------------------------------------
+    signal   TransactionRec  : InOut AddressBusRecArrayType ;
+    constant Index           : In    integer   ;
+    constant iID             : In    integer ;
+    constant StatusMsgOn     : In    boolean := false
+  ) is
+  begin
+    -- Put values in record
+    TransactionRec(Index).Operation     <= WRITE_RESPONSE ;
+    TransactionRec(Index).IntToModel    <= iID ;
+    TransactionRec(Index).StatusMsgOn   <= StatusMsgOn ;
+    AddressBusArrayRequestTransaction(TransactionRec => TransactionRec, Index => Index) ;
+  end procedure SendWriteResponse ;
+
+  ------------------------------------------------------------
+  procedure SendWriteResponseAsync (
+  -- Queue the write response
+  ------------------------------------------------------------
+    signal   TransactionRec  : InOut AddressBusRecArrayType ;
+    constant Index           : In    integer   ;
+    constant iID             : In    integer ;
+    constant StatusMsgOn     : In    boolean := false
+  ) is
+  begin
+    -- Put values in record
+    TransactionRec(Index).Operation     <= ASYNC_WRITE_RESPONSE ;
+    TransactionRec(Index).IntToModel    <= iID ;
+    TransactionRec(Index).StatusMsgOn   <= StatusMsgOn ;
+    AddressBusArrayRequestTransaction(TransactionRec => TransactionRec, Index => Index) ;
+  end procedure SendWriteResponseAsync ;
 
 end package body AddressBusResponderTransactionArrayPkg ;
